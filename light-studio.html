@@ -113,65 +113,68 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 22px;
   background:
-    radial-gradient(900px 520px at 50% 38%, rgba(40, 90, 150, 0.14), transparent 68%),
+    radial-gradient(1100px 600px at 50% 38%, rgba(36, 78, 128, 0.13), transparent 70%),
+    radial-gradient(1500px 1000px at 50% 125%, rgba(8, 18, 32, 0.4), transparent 62%),
     var(--bg);
   overflow: hidden;
 }
-.stage::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(226, 240, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(226, 240, 255, 0.025) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,0.7), transparent 90%);
-  mask-image: radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,0.7), transparent 90%);
-  pointer-events: none;
+#carScene {
+  width: min(100%, 1120px);
+  height: auto;
+  position: relative;
+  z-index: 1;
+  display: block;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: #05070B;
+  box-shadow: 0 40px 100px -44px rgba(0, 0, 0, 0.95), 0 0 90px -40px var(--accent-glow);
 }
-.stage::after {
-  content: "";
-  position: fixed;
-  inset: -40%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 0;
+/* light layers: screen-blended + blurred so they read as real light on surfaces */
+.light-layer {
+  transition: opacity 0.55s var(--ease), fill 0.55s var(--ease), stroke 0.55s var(--ease), visibility 0.55s;
 }
-#carScene { width: min(100%, 980px); height: auto; position: relative; z-index: 1; }
-/* zone labels + light animations */
-.zone-label {
+.zone-group { transition: opacity 0.55s var(--ease), visibility 0.55s; }
+/* zone chips */
+.zone-chip { transition: opacity 0.45s var(--ease); }
+.zone-chip.hidden { opacity: 0; }
+.zchip-rect { fill: rgba(5, 8, 12, 0.74); stroke: rgba(226, 240, 255, 0.13); stroke-width: 1; }
+.zchip-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  fill: var(--muted);
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.zchip-dot { }
+.scene-cap {
   font-family: var(--font-mono);
   font-size: 9px;
-  letter-spacing: 0.22em;
-  fill: var(--faint);
-  paint-order: stroke;
-  stroke: rgba(4, 7, 12, 0.75);
-  stroke-width: 3px;
-  stroke-linejoin: round;
+  letter-spacing: 0.26em;
+  fill: rgba(143, 160, 172, 0.55);
   text-transform: uppercase;
 }
-.sweep-path {
-  stroke-dasharray: 34 240;
-  animation: sweepMove 2.6s linear infinite;
-}
-@keyframes sweepMove { to { stroke-dashoffset: -274; } }
-.anim-pulse { animation: zPulse 1.6s ease-in-out infinite; }
+/* light animations */
+.sweep-path { animation: sweepMove 3.4s linear infinite; }
+@keyframes sweepMove { to { stroke-dashoffset: var(--sw, -980); } }
+.anim-pulse { animation: zPulse 2.6s ease-in-out infinite; }
 @keyframes zPulse {
-  0%, 100% { opacity: calc(var(--zo, 0.65) * 0.32); }
-  50% { opacity: var(--zo, 0.65); }
+  0%, 100% { opacity: calc(var(--zop, 0.65) * 0.58); }
+  50% { opacity: var(--zop, 0.65); }
 }
-.anim-breathing { animation: zBreath 3.6s ease-in-out infinite; }
+.anim-breathing { animation: zBreath 5.2s ease-in-out infinite; }
 @keyframes zBreath {
-  0%, 100% { opacity: calc(var(--zo, 0.65) * 0.42); }
-  50% { opacity: var(--zo, 0.65); }
+  0%, 100% { opacity: calc(var(--zop, 0.65) * 0.52); }
+  50% { opacity: var(--zop, 0.65); }
 }
 .activating { animation: zoneActivate 1.15s var(--ease) both; }
 @keyframes zoneActivate {
-  0% { opacity: 0; filter: brightness(2.6); }
-  55% { opacity: var(--zo, 0.65); filter: brightness(1.6); }
-  100% { opacity: var(--zo, 0.65); filter: brightness(1); }
+  0% { opacity: 0; }
+  55% { opacity: calc(var(--zop, 0.65) * 1.12); }
+  100% { opacity: var(--zop, 0.65); }
 }
 .panel.collapsed .panel-body { display: none; }
 
@@ -536,54 +539,46 @@ input[type="range"]::-moz-range-thumb {
 <!-- ================= STAGE ================= -->
 <main class="stage" id="stage">
   <div class="stage-flash" id="stageFlash" aria-hidden="true"></div>
-  <svg id="carScene" viewBox="0 0 1000 640" role="img" aria-label="Futuristic car interior with customizable textile lighting">
+  <svg id="carScene" viewBox="0 0 1000 640" role="img" aria-label="Premium car interior with customizable textile ambient lighting">
     <defs>
-      <filter id="bloom" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="7"/>
-      </filter>
-      <filter id="bloomBig" x="-80%" y="-80%" width="260%" height="260%">
-        <feGaussianBlur stdDeviation="16"/>
-      </filter>
-      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#101B26"/>
-        <stop offset="1" stop-color="#070B10"/>
-      </linearGradient>
-      <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#0D1217"/>
-        <stop offset="1" stop-color="#080B0F"/>
-      </linearGradient>
-      <radialGradient id="vignette" cx="50%" cy="42%" r="72%">
-        <stop offset="55%" stop-color="#04070B" stop-opacity="0"/>
-        <stop offset="100%" stop-color="#04070B" stop-opacity="0.72"/>
+      <radialGradient id="vignette" cx="50%" cy="44%" r="75%">
+        <stop offset="52%" stop-color="#04070B" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#04070B" stop-opacity="0.5"/>
       </radialGradient>
-      <linearGradient id="interiorShade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#04070B" stop-opacity="0.55"/>
-        <stop offset="0.35" stop-color="#04070B" stop-opacity="0.1"/>
-        <stop offset="0.7" stop-color="#04070B" stop-opacity="0.25"/>
-        <stop offset="1" stop-color="#04070B" stop-opacity="0.6"/>
+      <linearGradient id="topShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#04070B" stop-opacity="0.5"/>
+        <stop offset="0.22" stop-color="#04070B" stop-opacity="0.08"/>
+        <stop offset="1" stop-color="#04070B" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#04070B" stop-opacity="0"/>
+        <stop offset="0.55" stop-color="#04070B" stop-opacity="0"/>
+        <stop offset="1" stop-color="#04070B" stop-opacity="0.55"/>
       </linearGradient>
     </defs>
 
-    <!-- ambient floor glow (tinted by chosen color) -->
-    <image id="interiorPhoto" href="assets/img/hero-interior.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" style="filter: brightness(0.55) saturate(1.08) contrast(1.02)"/>
-    <rect x="0" y="0" width="1000" height="640" fill="url(#interiorShade)"/>
+    <!-- base interior photo: premium cinematic grade, sharp -->
+    <image id="interiorPhoto" href="assets/img/hero-interior.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" style="filter: brightness(0.96) contrast(1.05) saturate(0.92)"/>
+    <rect x="0" y="0" width="1000" height="640" fill="url(#topShade)"/>
+    <rect x="0" y="0" width="1000" height="640" fill="url(#bottomShade)"/>
     <rect x="0" y="0" width="1000" height="640" fill="url(#vignette)"/>
-    <ellipse id="floorGlow" cx="500" cy="480" rx="330" ry="130" fill="rgba(79,168,255,0.06)" filter="url(#bloomBig)"/>
 
-    <!-- zone label hints -->
-    <text x="500" y="122" class="zone-label" text-anchor="middle" data-i18n-label="z_dash">DASHBOARD</text>
-    <text x="46" y="380" class="zone-label" text-anchor="middle" transform="rotate(-90 46 380)" data-i18n-label="z_doors">DOORS</text>
-    <text x="954" y="380" class="zone-label" text-anchor="middle" transform="rotate(90 954 380)" data-i18n-label="z_doors">DOORS</text>
-    <text x="500" y="572" class="zone-label" text-anchor="middle" data-i18n-label="z_console">CONSOLE</text>
-    <text x="500" y="372" class="zone-label" text-anchor="middle" data-i18n-label="z_seats">SEATS</text>
-    <text x="500" y="628" class="zone-label" text-anchor="middle" data-i18n-label="z_foot">FOOTWELL</text>
+    <!-- whole-cabin color wash (very subtle ambient fill) -->
+    <ellipse id="cabinTint" cx="500" cy="420" rx="490" ry="250" class="light-layer" style="mix-blend-mode: screen; filter: blur(30px)"/>
 
-    <!-- light groups (populated by JS) -->
-    <g id="z-dashboard"></g>
-    <g id="z-doors"></g>
-    <g id="z-console"></g>
-    <g id="z-seats"></g>
-    <g id="z-footwell"></g>
+    <!-- light zones (populated by JS) -->
+    <g id="zonesRoot">
+      <g id="z-dashboard" class="zone-group"></g>
+      <g id="z-doors" class="zone-group"></g>
+      <g id="z-console" class="zone-group"></g>
+      <g id="z-seats" class="zone-group"></g>
+      <g id="z-footwell" class="zone-group"></g>
+    </g>
+
+    <!-- zone chips (populated by JS) -->
+    <g id="chipsRoot"></g>
+
+    <text class="scene-cap" x="32" y="620" data-i18n-label="scene_cap">LIVE PREVIEW · TEXTILE AMBIENT LIGHT</text>
   </svg>
 </main>
 
@@ -727,7 +722,8 @@ input[type="range"]::-moz-range-thumb {
       r_kicker: 'MUNDA KOSOVA · TEXTILE LIGHT', r_title: 'SYSTEM ACTIVATED',
       r_sub: 'Your lighting configuration is live.',
       r_eff: 'LIGHT EFFICIENCY', r_flex: 'FLEXIBILITY', r_design: 'DESIGN SCORE',
-      r_total: 'FINAL SCORE', r_try: 'TRY ANOTHER DESIGN', r_close: 'BACK TO STUDIO'
+      r_total: 'FINAL SCORE', r_try: 'TRY ANOTHER DESIGN', r_close: 'BACK TO STUDIO',
+      scene_cap: 'LIVE PREVIEW · TEXTILE AMBIENT LIGHT'
     },
     de: {
       nav_technology: 'Technologie', nav_applications: 'Anwendungen', nav_company: 'Unternehmen',
@@ -742,7 +738,8 @@ input[type="range"]::-moz-range-thumb {
       r_kicker: 'MUNDA KOSOVA · TEXTILES LICHT', r_title: 'SYSTEM AKTIVIERT',
       r_sub: 'Ihre Lichtkonfiguration ist live.',
       r_eff: 'LICHTEFFIZIENZ', r_flex: 'FLEXIBILITÄT', r_design: 'DESIGNPUNKTZAHL',
-      r_total: 'GESAMTPUNKTZAHL', r_try: 'NEUES DESIGN', r_close: 'ZURÜCK ZUM STUDIO'
+      r_total: 'GESAMTPUNKTZAHL', r_try: 'NEUES DESIGN', r_close: 'ZURÜCK ZUM STUDIO',
+      scene_cap: 'LIVE-VORSCHAU · TEXTILES UMGEBUNGSLICHT'
     }
   };
   var COLOR_NAMES = {
@@ -774,6 +771,7 @@ input[type="range"]::-moz-range-thumb {
       b.classList.toggle('lang-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
+    layoutChips();
     updateColorName();
   }
   document.querySelectorAll('.lang-btn').forEach(function (b) {
@@ -798,14 +796,46 @@ input[type="range"]::-moz-range-thumb {
   /* ================= SVG LIGHT ENGINE ================= */
   var SVGNS = 'http://www.w3.org/2000/svg';
   var scene = document.getElementById('carScene');
+  var zonesRoot = document.getElementById('zonesRoot');
+  var chipsRoot = document.getElementById('chipsRoot');
+  var built = false;
+  var ALL_ZONES = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
 
-  // per-zone geometry (polylines)
-  var ZONE_PATHS = {
-    dashboard: [[[250, 148], [500, 143], [750, 148]]],
-    doors: [[[74, 245], [68, 385], [78, 520]], [[926, 245], [932, 385], [922, 520]]],
-    console: [[[500, 312], [500, 552]]],
-    seats: [[[200, 388], [396, 388], [396, 544], [200, 544]], [[604, 388], [800, 388], [800, 544], [604, 544]]],
-    footwell: [[[280, 592], [720, 592]], [[280, 610], [720, 610]]]
+  // ---- per-zone physical geometry (viewBox coords, aligned to the interior photo) ----
+  var ZONE_GEOM = {
+    dashboard: {
+      wash: { x: 500, y: 250, rx: 464, ry: 110 },
+      paths: [[[62, 226], [260, 210], [500, 205], [740, 210], [938, 226]]]
+    },
+    doors: {
+      wash: [{ x: 134, y: 392, rx: 96, ry: 166 }, { x: 866, y: 392, rx: 96, ry: 166 }],
+      paths: [
+        [[150, 246], [140, 332], [135, 430], [144, 536]],
+        [[850, 246], [860, 332], [865, 430], [856, 536]]
+      ]
+    },
+    console: {
+      wash: { x: 500, y: 434, rx: 104, ry: 160 },
+      paths: [[[500, 304], [495, 384], [505, 462], [500, 546]]]
+    },
+    seats: {
+      wash: [{ x: 300, y: 474, rx: 116, ry: 76 }, { x: 700, y: 474, rx: 116, ry: 76 }],
+      paths: [
+        [[192, 428], [252, 418], [334, 422], [392, 430]],
+        [[608, 430], [666, 422], [748, 418], [808, 428]]
+      ]
+    },
+    footwell: {
+      wash: { x: 500, y: 614, rx: 320, ry: 44 },
+      paths: [[[212, 608], [500, 599], [788, 608]]]
+    }
+  };
+  var CHIP_POS = {
+    dashboard: [{ x: 500, y: 194, key: 'z_dash' }],
+    doors: [{ x: 128, y: 330, key: 'z_doors' }, { x: 793, y: 330, key: 'z_doors' }],
+    console: [{ x: 500, y: 560, key: 'z_console' }],
+    seats: [{ x: 300, y: 372, key: 'z_seats' }, { x: 700, y: 372, key: 'z_seats' }],
+    footwell: [{ x: 500, y: 590, key: 'z_foot' }]
   };
 
   function smoothPath(pts) {
@@ -827,25 +857,6 @@ input[type="range"]::-moz-range-thumb {
     for (var i = 1; i < pts.length; i++) d += ' L ' + pts[i][0] + ' ' + pts[i][1];
     return d;
   }
-  function zigzagPath(pts) {
-    if (pts.length < 2) return straightPath(pts);
-    var segs = 5;
-    var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
-    for (var i = 0; i < pts.length - 1; i++) {
-      var ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
-      var dx = bx - ax, dy = by - ay;
-      var len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var nx = -dy / len, ny = dx / len;
-      var amp = Math.min(14, len / (segs * 2));
-      for (var s = 1; s <= segs; s++) {
-        var t = s / segs;
-        var sign = (s % 2 === 0) ? 1 : -1;
-        var off = (s === segs) ? 0 : sign * amp;
-        d += ' L ' + (ax + dx * t + nx * off) + ' ' + (ay + dy * t + ny * off);
-      }
-    }
-    return d;
-  }
   function offsetLine(pts, off) {
     // perpendicular offset of a polyline
     return pts.map(function (p, i) {
@@ -857,82 +868,247 @@ input[type="range"]::-moz-range-thumb {
     });
   }
 
-  function pathFor(zone, shape) {
-    var out = [];
-    ZONE_PATHS[zone].forEach(function (pts) {
-      if (shape === 'linear') out.push({ d: straightPath(pts), w: 3.4, bloom: 2.1, soft: false });
-      else if (shape === 'curved') out.push({ d: smoothPath(pts), w: 3.4, bloom: 2.1, soft: false });
-      else if (shape === 'geometric') out.push({ d: zigzagPath(pts), w: 3.4, bloom: 2.1, soft: false });
-      else if (shape === 'ambient') out.push({ d: smoothPath(pts), w: 26, bloom: 1, soft: true });
-      else if (shape === 'textile') {
-        out.push({ d: smoothPath(pts), w: 2.2, bloom: 2.4, soft: false });
-        out.push({ d: smoothPath(offsetLine(pts, 5)), w: 1.6, bloom: 2.2, soft: false });
-        out.push({ d: smoothPath(offsetLine(pts, -5)), w: 1.6, bloom: 2.2, soft: false });
-      }
-    });
+  function mkLight(attrs, style) {
+    var n = document.createElementNS(SVGNS, attrs.tag || 'path');
+    for (var k in attrs) if (k !== 'tag') n.setAttribute(k, attrs[k]);
+    for (var s in style) {
+      if (s === 'mix-blend-mode') n.style.setProperty('mix-blend-mode', style[s]);
+      else n.style[s] = style[s];
+    }
+    n.classList.add('light-layer');
+    return n;
+  }
+  function lighten(hex, amt) {
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    r = Math.round(r + (255 - r) * amt); g = Math.round(g + (255 - g) * amt); b = Math.round(b + (255 - b) * amt);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function pathLen(d) {
+    var tmp = document.createElementNS(SVGNS, 'path');
+    tmp.setAttribute('d', d);
+    scene.appendChild(tmp);
+    var L = tmp.getTotalLength() || 1;
+    tmp.remove();
+    return L;
+  }
+  function segPath(d, n) {
+    var tmp = document.createElementNS(SVGNS, 'path');
+    tmp.setAttribute('d', d);
+    scene.appendChild(tmp);
+    var L = tmp.getTotalLength() || 1;
+    var out = [], len = L / n, gap = len * 0.38;
+    for (var i = 0; i < n; i++) {
+      var a = tmp.getPointAtLength(Math.max(0, i * len));
+      var b = tmp.getPointAtLength(Math.min(L, i * len + len - gap));
+      out.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    }
+    tmp.remove();
     return out;
   }
 
-  function el(name, attrs) {
-    var n = document.createElementNS(SVGNS, name);
-    for (var k in attrs) n.setAttribute(k, attrs[k]);
-    return n;
+  var ZONE_ELS = {};
+  function buildZone(zone) {
+    var g = document.getElementById('z-' + zone);
+    if (!g) {
+      g = document.createElementNS(SVGNS, 'g');
+      g.id = 'z-' + zone;
+      zonesRoot.appendChild(g);
+    }
+    g.innerHTML = '';
+    var geo = ZONE_GEOM[zone];
+    var els = { wash: [], halo: [], strip: [], core: [], seg: [], line: [], wave: [], dots: [] };
+    function addWash(w) {
+      var e = mkLight({ tag: 'ellipse', cx: w.x, cy: w.y, rx: w.rx, ry: w.ry },
+        { 'mix-blend-mode': 'screen', filter: 'blur(26px)' });
+      els.wash.push(e); g.appendChild(e);
+    }
+    if (Array.isArray(geo.wash)) geo.wash.forEach(addWash); else addWash(geo.wash);
+    geo.paths.forEach(function (pts) {
+      var dS = smoothPath(pts);
+      var halo = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+        { 'mix-blend-mode': 'screen', filter: 'blur(13px)', strokeWidth: 24 });
+      var strip = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+        { 'mix-blend-mode': 'screen', filter: 'blur(3.5px)', strokeWidth: 6 });
+      var core = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+        { 'mix-blend-mode': 'screen', filter: 'blur(1.1px)', strokeWidth: 1.8 });
+      g.appendChild(halo); g.appendChild(strip); g.appendChild(core);
+      els.halo.push(halo); els.strip.push(strip); els.core.push(core);
+      // geometric: segmented LED blocks
+      var segG = document.createElementNS(SVGNS, 'g');
+      segPath(dS, 8).forEach(function (s) {
+        var e = mkLight({ d: 'M ' + s.x1 + ' ' + s.y1 + ' L ' + s.x2 + ' ' + s.y2, fill: 'none', 'stroke-linecap': 'round' },
+          { 'mix-blend-mode': 'screen', filter: 'blur(2.5px)', strokeWidth: 7 });
+        segG.appendChild(e); els.seg.push(e);
+      });
+      g.appendChild(segG);
+      // textile: parallel fiber lines + weave shimmer
+      var lineG = document.createElementNS(SVGNS, 'g');
+      [0, 4.5, -4.5].forEach(function (off, i) {
+        var d = off === 0 ? dS : smoothPath(offsetLine(pts, off));
+        var e = mkLight({ d: d, fill: 'none', 'stroke-linecap': 'round' },
+          { 'mix-blend-mode': 'screen', filter: i === 0 ? 'blur(3px)' : 'blur(2.2px)', strokeWidth: i === 0 ? 4.5 : 1.8 });
+        lineG.appendChild(e); els.line.push(e);
+      });
+      var weave = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round' },
+        { 'mix-blend-mode': 'screen', filter: 'blur(0.8px)', strokeWidth: 5.5, strokeDasharray: '7 9' });
+      lineG.appendChild(weave); els.line.push(weave);
+      g.appendChild(lineG);
+      // wave: traveling highlight
+      var L = pathLen(dS);
+      var wave = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'class': 'sweep-path' },
+        { 'mix-blend-mode': 'screen', filter: 'blur(3px)', strokeWidth: 3.2, strokeDasharray: (L * 0.13).toFixed(1) + ' ' + (L * 1.9).toFixed(1) });
+      wave.style.setProperty('--sw', (-L * 2.03).toFixed(1) + 'px');
+      g.appendChild(wave); els.wave.push(wave);
+      // flow: light dots running through the textile
+      for (var i = 0; i < 2; i++) {
+        var dot = mkLight({ tag: 'circle', r: 3, fill: '#fff' },
+          { 'mix-blend-mode': 'screen', filter: 'blur(2px)' });
+        var am = document.createElementNS(SVGNS, 'animateMotion');
+        am.setAttribute('dur', (3 + i * 0.9) + 's');
+        am.setAttribute('repeatCount', 'indefinite');
+        am.setAttribute('path', dS);
+        am.setAttribute('begin', (i * 1.5) + 's');
+        dot.appendChild(am);
+        g.appendChild(dot); els.dots.push(dot);
+      }
+    });
+    ZONE_ELS[zone] = els;
   }
 
-  function renderZones(activating) {
-    // clear every zone group first (so disabled zones truly go dark)
-    ['dashboard', 'doors', 'console', 'seats', 'footwell'].forEach(function (z) {
-      var g = document.getElementById('z-' + z);
-      if (!g) return;
-      g.innerHTML = '';
-      g.style.opacity = '';
-      g.classList.remove('anim-pulse', 'anim-breathing', 'activating');
-    });
-    var zo = Math.max(0.02, state.intensity / 100);
-    state.zones.forEach(function (zone) {
-      var g = document.getElementById('z-' + zone);
-      if (!g) return;
-      var shapes = pathFor(zone, state.shape);
-      shapes.forEach(function (s) {
-        var color = state.color;
-        // bloom layer
-        g.appendChild(el('path', { d: s.d, fill: 'none', stroke: color, 'stroke-width': s.w * s.bloom, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: s.soft ? 0.5 : 0.32, filter: s.soft ? 'url(#bloomBig)' : 'url(#bloom)' }));
-        // core layer
-        g.appendChild(el('path', { d: s.d, fill: 'none', stroke: color, 'stroke-width': s.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 1 }));
+  function buildChips() {
+    ALL_ZONES.forEach(function (zone) {
+      CHIP_POS[zone].forEach(function (cp) {
+        var g = document.createElementNS(SVGNS, 'g');
+        g.setAttribute('class', 'zone-chip');
+        g.dataset.chip = zone; g.dataset.x = cp.x; g.dataset.y = cp.y;
+        var rect = document.createElementNS(SVGNS, 'rect');
+        rect.setAttribute('class', 'zchip-rect');
+        rect.setAttribute('y', cp.y - 12);
+        rect.setAttribute('rx', 9);
+        rect.setAttribute('height', 24);
+        var dot = document.createElementNS(SVGNS, 'circle');
+        dot.setAttribute('class', 'zchip-dot');
+        dot.setAttribute('cy', cp.y);
+        dot.setAttribute('r', 3);
+        var text = document.createElementNS(SVGNS, 'text');
+        text.setAttribute('class', 'zchip-text');
+        text.setAttribute('y', cp.y + 1);
+        text.setAttribute('data-i18n-label', cp.key);
+        text.textContent = (I18N[lang][cp.key] || '').toUpperCase();
+        g.appendChild(rect); g.appendChild(dot); g.appendChild(text);
+        chipsRoot.appendChild(g);
       });
-      // wave sweep layer
-      if (state.anim === 'wave' && !activating) {
-        shapes.forEach(function (s) {
-          g.appendChild(el('path', { d: s.d, fill: 'none', stroke: '#FFFFFF', 'stroke-width': Math.max(2, s.w * 0.55), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.85, filter: 'url(#bloom)', 'class': 'sweep-path' }));
-        });
-      }
-      // flow dots
-      if (state.anim === 'flow' && !activating) {
-        var base = pathFor(zone, 'curved')[0];
-        for (var i = 0; i < 2; i++) {
-          var dot = el('circle', { r: 3.4, cx: 0, cy: 0, fill: '#FFFFFF', filter: 'url(#bloom)' });
-          var am = document.createElementNS(SVGNS, 'animateMotion');
-          am.setAttribute('dur', (2.6 + i * 0.8) + 's');
-          am.setAttribute('repeatCount', 'indefinite');
-          am.setAttribute('path', base.d);
-          am.setAttribute('begin', (i * 1.3) + 's');
-          dot.appendChild(am);
-          g.appendChild(dot);
-        }
-      }
-      g.style.setProperty('--zo', zo);
-      g.style.opacity = zo;
+    });
+    layoutChips();
+  }
+  function layoutChips() {
+    document.querySelectorAll('#chipsRoot .zone-chip').forEach(function (g) {
+      var t = g.querySelector('text');
+      var w = t.textContent.length * 10.2 + 36;
+      var x = parseFloat(g.dataset.x), y = parseFloat(g.dataset.y);
+      var rect = g.querySelector('rect');
+      rect.setAttribute('x', x - w / 2);
+      rect.setAttribute('width', w);
+      g.querySelector('circle').setAttribute('cx', x - w / 2 + 14);
+      t.setAttribute('x', x + 8);
+    });
+  }
+
+  function buildAll() {
+    ALL_ZONES.forEach(function (z) { buildZone(z); });
+    buildChips();
+    built = true;
+  }
+
+  function applyLive(activating) {
+    if (!built) buildAll();
+    var mult = Math.pow(Math.max(0, state.intensity) / 100, 1.12);
+    var color = state.color;
+    var shape = state.shape, anim = state.anim;
+    var tint = document.getElementById('cabinTint');
+    if (tint) {
+      var anyOn = state.zones.length > 0;
+      tint.style.fill = color;
+      tint.style.opacity = anyOn ? (0.055 * mult).toFixed(3) : 0;
+    }
+    ALL_ZONES.forEach(function (zone) {
+      var g = document.getElementById('z-' + zone);
+      var els = ZONE_ELS[zone];
+      var on = state.zones.indexOf(zone) >= 0;
+      document.querySelectorAll('#chipsRoot .zone-chip[data-chip="' + zone + '"]').forEach(function (c) {
+        c.classList.toggle('hidden', !on);
+        c.querySelector('.zchip-dot').style.fill = color;
+      });
+      if (!g || !els) return;
+      g.classList.remove('anim-pulse', 'anim-breathing', 'activating');
+      if (!on) { g.style.visibility = 'hidden'; g.style.opacity = 0; return; }
+      g.style.visibility = 'visible';
+      g.style.setProperty('--zop', mult.toFixed(3));
+      g.style.opacity = mult;
+      var washOp = shape === 'ambient' ? 0.17 : 0.115;
+      var haloOp = shape === 'ambient' ? 0.34 : 0.30;
+      var stripOp = shape === 'linear' ? 0.82 : (shape === 'textile' ? 0.62 : 0.72);
+      var isLinear = shape === 'linear';
+      var coreColor = lighten(color, 0.42);
+      var showLine = isLinear || shape === 'curved';
+      var showSeg = shape === 'geometric';
+      var showTextile = shape === 'textile';
+      els.wash.forEach(function (e) {
+        e.style.fill = color;
+        e.style.opacity = (washOp * mult).toFixed(3);
+        e.style.visibility = 'visible';
+      });
+      els.halo.forEach(function (e) {
+        e.style.stroke = color;
+        e.style.strokeWidth = isLinear ? 13 : 24;
+        e.style.opacity = (haloOp * mult).toFixed(3);
+        e.style.visibility = 'visible';
+      });
+      els.strip.forEach(function (e) {
+        e.style.stroke = color;
+        e.style.strokeWidth = isLinear ? 4 : 6;
+        e.style.opacity = showLine ? (stripOp * mult).toFixed(3) : 0;
+        e.style.visibility = showLine ? 'visible' : 'hidden';
+      });
+      els.core.forEach(function (e) {
+        e.style.stroke = coreColor;
+        e.style.strokeWidth = isLinear ? 1.4 : 1.8;
+        e.style.opacity = showLine ? (0.92 * mult).toFixed(3) : 0;
+        e.style.visibility = showLine ? 'visible' : 'hidden';
+      });
+      els.seg.forEach(function (e) {
+        e.style.stroke = color;
+        e.style.opacity = showSeg ? (stripOp * 0.95 * mult).toFixed(3) : 0;
+        e.style.visibility = showSeg ? 'visible' : 'hidden';
+      });
+      els.line.forEach(function (e, i) {
+        var op = [0.6, 0.42, 0.42, 0.34][i % 4];
+        e.style.stroke = (i % 4 === 0) ? color : lighten(color, 0.22);
+        e.style.opacity = showTextile ? (op * mult).toFixed(3) : 0;
+        e.style.visibility = showTextile ? 'visible' : 'hidden';
+      });
+      var showWave = anim === 'wave' && !activating && !reduced;
+      var showFlow = anim === 'flow' && !activating && !reduced;
+      els.wave.forEach(function (e) {
+        e.style.opacity = showWave ? (0.5 * mult).toFixed(3) : 0;
+        e.style.visibility = showWave ? 'visible' : 'hidden';
+      });
+      els.dots.forEach(function (e) {
+        e.style.opacity = showFlow ? (0.8 * mult).toFixed(3) : 0;
+        e.style.visibility = showFlow ? 'visible' : 'hidden';
+      });
       if (activating) {
         g.classList.add('activating');
         g.style.animationDelay = (state.zones.indexOf(zone) * 0.18) + 's';
       } else {
-        if (state.anim === 'pulse') g.classList.add('anim-pulse');
-        if (state.anim === 'breathing') g.classList.add('anim-breathing');
+        if (anim === 'pulse') g.classList.add('anim-pulse');
+        if (anim === 'breathing') g.classList.add('anim-breathing');
       }
     });
-    // floor glow tint
-    var fg = document.getElementById('floorGlow');
-    if (fg) fg.setAttribute('fill', hexToRgba(state.color, 0.07));
+  }
+
+  function renderZones(activating) {
+    applyLive(!!activating);
   }
 
   function hexToRgba(hex, a) {
@@ -1086,7 +1262,47 @@ input[type="range"]::-moz-range-thumb {
   });
   if (window.innerWidth <= 900) panel.classList.add('open');
 
+  /* ================= PRESETS (deep-linkable configurator states) ================= */
+  function parsePresets() {
+    try {
+      var qp = new URLSearchParams(window.location.search);
+      var c = qp.get('c'); if (c) state.color = '#' + String(c).replace(/^#/, '');
+      var s = qp.get('s');
+      if (s && ['linear', 'curved', 'ambient', 'geometric', 'textile'].indexOf(s) >= 0) state.shape = s;
+      var i = parseInt(qp.get('i'), 10);
+      if (!isNaN(i)) state.intensity = Math.max(0, Math.min(100, i));
+      var a = qp.get('a');
+      if (a && ['static', 'pulse', 'wave', 'flow', 'breathing'].indexOf(a) >= 0) state.anim = a;
+      var z = qp.get('z');
+      if (z === 'none') state.zones = [];
+      else if (z) state.zones = String(z).split(',').filter(function (x) { return ZONE_GEOM[x]; });
+    } catch (e) {}
+  }
+  function syncUI() {
+    if (state.color !== '#4FA8FF') state.custom = state.color;
+    customInput.value = state.custom;
+    document.querySelectorAll('.swatch').forEach(function (s) {
+      s.classList.toggle('sel', (s.getAttribute('data-color') === state.color) ||
+        (s.getAttribute('data-color') === 'custom' && state.color === state.custom));
+    });
+    document.querySelectorAll('.shape-btn').forEach(function (b) {
+      b.classList.toggle('sel', b.getAttribute('data-shape') === state.shape);
+    });
+    document.querySelectorAll('.anim-btn').forEach(function (b) {
+      b.classList.toggle('sel', b.getAttribute('data-anim') === state.anim);
+    });
+    document.querySelectorAll('.zone-btn').forEach(function (b) {
+      b.classList.toggle('sel', state.zones.indexOf(b.getAttribute('data-zone')) >= 0);
+    });
+    intensity.value = state.intensity;
+    intensity.style.setProperty('--fill', state.intensity + '%');
+    document.getElementById('intVal').textContent = state.intensity + '%';
+  }
+
   /* ================= INIT ================= */
+  parsePresets();
+  buildAll();
+  syncUI();
   applyLang();
   updateIntensity();
   renderZones(false);
