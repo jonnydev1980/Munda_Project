@@ -598,13 +598,13 @@ input[type="range"]::-moz-range-thumb {
     <div class="ctl">
       <div class="ctl-label"><span data-i18n="c_color">LIGHT COLOR</span><i id="colorName"></i></div>
       <div class="swatches" id="swatches">
-        <button class="swatch sel" data-color="#4FA8FF" style="--sw-glow: rgba(79,168,255,0.6); background: #4FA8FF" aria-label="Blue"></button>
+        <button class="swatch sel" data-color="#C9686D" style="--sw-glow: rgba(201,104,109,0.6); background: #C9686D" aria-label="Red"></button>
+        <button class="swatch" data-color="#4FA8FF" style="--sw-glow: rgba(79,168,255,0.6); background: #4FA8FF" aria-label="Blue"></button>
         <button class="swatch" data-color="#5EE8FF" style="--sw-glow: rgba(94,232,255,0.6); background: #5EE8FF" aria-label="Cyan"></button>
         <button class="swatch" data-color="#F2F6F9" style="--sw-glow: rgba(242,246,249,0.6); background: #F2F6F9" aria-label="White"></button>
         <button class="swatch" data-color="#A87BFF" style="--sw-glow: rgba(168,123,255,0.6); background: #A87BFF" aria-label="Purple"></button>
-        <button class="swatch" data-color="#FF5E6C" style="--sw-glow: rgba(255,94,108,0.6); background: #FF5E6C" aria-label="Red"></button>
         <button class="swatch custom" data-color="custom" aria-label="Custom color">
-          <input type="color" id="customColor" value="#4FA8FF">
+          <input type="color" id="customColor" value="#C9686D">
         </button>
       </div>
     </div>
@@ -743,8 +743,8 @@ input[type="range"]::-moz-range-thumb {
     }
   };
   var COLOR_NAMES = {
-    en: { '#4FA8FF': 'Blue', '#5EE8FF': 'Cyan', '#F2F6F9': 'White', '#A87BFF': 'Purple', '#FF5E6C': 'Red', custom: 'Custom' },
-    de: { '#4FA8FF': 'Blau', '#5EE8FF': 'Cyan', '#F2F6F9': 'Weiß', '#A87BFF': 'Violett', '#FF5E6C': 'Rot', custom: 'Individuell' }
+    en: { '#C9686D': 'Red', '#4FA8FF': 'Blue', '#5EE8FF': 'Cyan', '#F2F6F9': 'White', '#A87BFF': 'Purple', custom: 'Custom' },
+    de: { '#C9686D': 'Rot', '#4FA8FF': 'Blau', '#5EE8FF': 'Cyan', '#F2F6F9': 'Weiß', '#A87BFF': 'Violett', custom: 'Individuell' }
   };
 
   var lang = 'en';
@@ -784,12 +784,12 @@ input[type="range"]::-moz-range-thumb {
 
   /* ================= STATE ================= */
   var state = {
-    color: '#4FA8FF',
+    color: '#C9686D',
     shape: 'curved',
     intensity: 65,
     anim: 'wave',
     zones: ['dashboard', 'doors', 'console', 'seats', 'footwell'],
-    custom: '#4FA8FF'
+    custom: '#C9686D'
   };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1121,17 +1121,17 @@ input[type="range"]::-moz-range-thumb {
   /* ================= UI WIRING ================= */
   function setSwatch(hex) {
     state.color = hex;
+    var isPreset = !!COLOR_NAMES.en[hex];
     document.querySelectorAll('.swatch').forEach(function (s) {
-      s.classList.toggle('sel', (s.getAttribute('data-color') === hex) || (hex === state.custom && s.getAttribute('data-color') === 'custom'));
+      s.classList.toggle('sel', s.getAttribute('data-color') === hex || (s.getAttribute('data-color') === 'custom' && !isPreset));
     });
     if (hex !== 'custom') state.custom = hex;
     renderZones(false);
     updateColorName();
   }
   function updateColorName() {
-    var key = (state.color === state.custom && state.color !== '#4FA8FF') ? 'custom' : state.color;
     var elName = document.getElementById('colorName');
-    if (elName) elName.textContent = COLOR_NAMES[lang][key] || COLOR_NAMES[lang].custom;
+    if (elName) elName.textContent = COLOR_NAMES[lang][state.color] || COLOR_NAMES[lang].custom;
   }
 
   document.querySelectorAll('.swatch').forEach(function (s) {
@@ -1204,7 +1204,7 @@ input[type="range"]::-moz-range-thumb {
 
   function computeScores() {
     var shapeIdx = { linear: 0, curved: 1, geometric: 2, ambient: 3, textile: 4 }[state.shape];
-    var colorBonus = { '#4FA8FF': 6, '#5EE8FF': 7, '#F2F6F9': 6, '#A87BFF': 4, '#FF5E6C': 2 }[state.color];
+    var colorBonus = { '#C9686D': 5, '#4FA8FF': 6, '#5EE8FF': 7, '#F2F6F9': 6, '#A87BFF': 4 }[state.color];
     if (colorBonus == null) colorBonus = 5;
     var animBonus = { static: 1, pulse: 3, breathing: 4, wave: 5, flow: 6 }[state.anim];
     var n = state.zones.length;
@@ -1234,12 +1234,12 @@ input[type="range"]::-moz-range-thumb {
 
   document.getElementById('tryAgain').addEventListener('click', function () {
     document.getElementById('result').classList.remove('show');
-    state.color = '#4FA8FF'; state.custom = '#4FA8FF';
+    state.color = '#C9686D'; state.custom = '#C9686D';
     state.shape = 'curved'; state.intensity = 65; state.anim = 'wave';
     state.zones = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
-    customInput.value = '#4FA8FF';
+    customInput.value = '#C9686D';
     intensity.value = 65;
-    document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#4FA8FF'); });
+    document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#C9686D'); });
     document.querySelectorAll('.shape-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-shape') === 'curved'); });
     document.querySelectorAll('.anim-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-anim') === 'wave'); });
     document.querySelectorAll('.zone-btn').forEach(function (x) { x.classList.add('sel'); });
@@ -1281,11 +1281,12 @@ input[type="range"]::-moz-range-thumb {
     } catch (e) {}
   }
   function syncUI() {
-    if (state.color !== '#4FA8FF') state.custom = state.color;
+    if (state.color !== '#C9686D') state.custom = state.color;
     customInput.value = state.custom;
+    var isPreset = !!COLOR_NAMES.en[state.color];
     document.querySelectorAll('.swatch').forEach(function (s) {
       s.classList.toggle('sel', (s.getAttribute('data-color') === state.color) ||
-        (s.getAttribute('data-color') === 'custom' && state.color === state.custom));
+        (s.getAttribute('data-color') === 'custom' && !isPreset));
     });
     document.querySelectorAll('.shape-btn').forEach(function (b) {
       b.classList.toggle('sel', b.getAttribute('data-shape') === state.shape);
