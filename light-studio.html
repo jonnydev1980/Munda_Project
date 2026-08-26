@@ -836,13 +836,21 @@ input[type="range"]::-moz-range-thumb {
 
   // ---- per-zone physical geometry (viewBox coords, aligned to the night interior photo) ----
   // positions follow the car's own ambient light lines in the photo:
-  // dash strip at y~190, left door light runs diagonally down the left edge,
-  // right door at the passenger edge, console + footwell on their light clusters
+  // dash strip at y~190 with a clean gap over the steering wheel
+  // (two segments: driver side + passenger side), left door light runs
+  // diagonally down the left edge, right door at the passenger edge,
+  // console + footwell on their light clusters
   var ZONE_GEOM = {
     dashboard: {
       tune: { wash: 1.3, halo: 1.15, strip: 1.2 },
-      wash: { x: 500, y: 235, rx: 462, ry: 78 },
-      paths: [[[60, 196], [300, 190], [500, 188], [700, 190], [940, 196]]]
+      wash: [
+        { x: 160, y: 240, rx: 140, ry: 80 },
+        { x: 720, y: 240, rx: 250, ry: 80 }
+      ],
+      paths: [
+        [[60, 196], [140, 192], [220, 189]],
+        [[520, 189], [640, 188], [780, 190], [940, 196]]
+      ]
     },
     doors: {
       wash: [{ x: 58, y: 375, rx: 66, ry: 168 }, { x: 936, y: 345, rx: 54, ry: 115 }],
@@ -868,7 +876,7 @@ input[type="range"]::-moz-range-thumb {
     }
   };
   var CHIP_POS = {
-    dashboard: [{ x: 500, y: 166, key: 'z_dash' }],
+    dashboard: [{ x: 680, y: 168, key: 'z_dash' }],
     doors: [{ x: 60, y: 330, key: 'z_doors' }, { x: 936, y: 300, key: 'z_doors' }],
     console: [{ x: 512, y: 630, key: 'z_console' }],
     seats: [{ x: 300, y: 446, key: 'z_seats' }, { x: 700, y: 446, key: 'z_seats' }],
