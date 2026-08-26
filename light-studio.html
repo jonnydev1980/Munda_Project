@@ -341,8 +341,19 @@ input[type="range"]::-moz-range-thumb {
 .anim-btn:hover { color: var(--text); border-color: rgba(111, 179, 255, 0.4); }
 .anim-btn.sel { border-color: var(--accent); color: var(--accent-bright); background: rgba(79, 168, 255, 0.12); box-shadow: 0 0 16px -6px var(--accent-glow); }
 
-/* zones */
-.zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* zones: per-zone toggle + intensity */
+.zones { display: flex; flex-direction: column; gap: 8px; }
+.zone-item { display: flex; flex-direction: column; gap: 6px; }
+.zone-item .zone-btn { width: 100%; }
+.z-slider { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.z-slider input[type="range"] { flex: 1; }
+.z-val {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--accent-bright);
+  min-width: 36px;
+  text-align: right;
+}
 .zone-btn {
   display: flex; align-items: center; gap: 9px;
   padding: 9px 11px;
@@ -636,14 +647,6 @@ input[type="range"]::-moz-range-thumb {
     </div>
 
     <div class="ctl">
-      <div class="ctl-label"><span data-i18n="c_int">INTENSITY</span></div>
-      <div class="slider-row">
-        <input type="range" id="intensity" min="0" max="100" value="65" aria-label="Intensity">
-        <span class="int-val" id="intVal">65%</span>
-      </div>
-    </div>
-
-    <div class="ctl">
       <div class="ctl-label"><span data-i18n="c_anim">ANIMATION</span></div>
       <div class="anims" id="anims">
         <button class="anim-btn" data-anim="static" data-i18n="a_static">Static</button>
@@ -657,11 +660,41 @@ input[type="range"]::-moz-range-thumb {
     <div class="ctl">
       <div class="ctl-label"><span data-i18n="c_zone">LIGHTING ZONE</span><i data-i18n="zone_hint">multi</i></div>
       <div class="zones" id="zones">
-        <button class="zone-btn sel" data-zone="dashboard"><span class="zdot"></span><span data-i18n="z_dash">Dashboard</span></button>
-        <button class="zone-btn sel" data-zone="doors"><span class="zdot"></span><span data-i18n="z_doors">Doors</span></button>
-        <button class="zone-btn sel" data-zone="console"><span class="zdot"></span><span data-i18n="z_console">Console</span></button>
-        <button class="zone-btn sel" data-zone="seats"><span class="zdot"></span><span data-i18n="z_seats">Seats</span></button>
-        <button class="zone-btn sel" data-zone="footwell"><span class="zdot"></span><span data-i18n="z_foot">Footwell</span></button>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="dashboard"><span class="zdot"></span><span data-i18n="z_dash">Dashboard</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="dashboard" min="0" max="100" value="65" aria-label="Dashboard intensity">
+            <span class="z-val" id="zVal-dashboard">65%</span>
+          </div>
+        </div>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="doors"><span class="zdot"></span><span data-i18n="z_doors">Doors</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="doors" min="0" max="100" value="65" aria-label="Doors intensity">
+            <span class="z-val" id="zVal-doors">65%</span>
+          </div>
+        </div>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="console"><span class="zdot"></span><span data-i18n="z_console">Console</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="console" min="0" max="100" value="65" aria-label="Console intensity">
+            <span class="z-val" id="zVal-console">65%</span>
+          </div>
+        </div>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="seats"><span class="zdot"></span><span data-i18n="z_seats">Seats</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="seats" min="0" max="100" value="65" aria-label="Seats intensity">
+            <span class="z-val" id="zVal-seats">65%</span>
+          </div>
+        </div>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="footwell"><span class="zdot"></span><span data-i18n="z_foot">Footwell</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="footwell" min="0" max="100" value="65" aria-label="Footwell intensity">
+            <span class="z-val" id="zVal-footwell">65%</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -786,10 +819,10 @@ input[type="range"]::-moz-range-thumb {
   var state = {
     color: '#C9686D',
     shape: 'curved',
-    intensity: 65,
     anim: 'wave',
     zones: ['dashboard', 'doors', 'console', 'seats', 'footwell'],
-    custom: '#C9686D'
+    custom: '#C9686D',
+    zint: { dashboard: 65, doors: 65, console: 65, seats: 65, footwell: 65 }
   };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -802,41 +835,44 @@ input[type="range"]::-moz-range-thumb {
   var ALL_ZONES = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
 
   // ---- per-zone physical geometry (viewBox coords, aligned to the night interior photo) ----
+  // positions follow the car's own ambient light lines in the photo:
+  // dash strip at y~190, left door light runs diagonally down the left edge,
+  // right door at the passenger edge, console + footwell on their light clusters
   var ZONE_GEOM = {
     dashboard: {
       tune: { wash: 1.3, halo: 1.15, strip: 1.2 },
-      wash: { x: 500, y: 180, rx: 462, ry: 70 },
-      paths: [[[70, 160], [300, 148], [500, 144], [700, 148], [930, 160]]]
+      wash: { x: 500, y: 235, rx: 462, ry: 78 },
+      paths: [[[60, 196], [300, 190], [500, 188], [700, 190], [940, 196]]]
     },
     doors: {
-      wash: [{ x: 105, y: 415, rx: 85, ry: 150 }, { x: 895, y: 415, rx: 85, ry: 150 }],
+      wash: [{ x: 58, y: 375, rx: 66, ry: 168 }, { x: 936, y: 345, rx: 54, ry: 115 }],
       paths: [
-        [[95, 260], [85, 360], [80, 470], [90, 560]],
-        [[905, 260], [915, 360], [920, 470], [910, 560]]
+        [[26, 270], [18, 340], [12, 410], [7, 480]],
+        [[920, 255], [926, 330], [932, 400], [928, 445]]
       ]
     },
     console: {
-      wash: { x: 500, y: 442, rx: 100, ry: 132 },
-      paths: [[[500, 330], [495, 410], [505, 490], [500, 555]]]
+      wash: { x: 512, y: 525, rx: 56, ry: 100 },
+      paths: [[[505, 440], [498, 500], [508, 560], [504, 615]]]
     },
     seats: {
-      wash: [{ x: 300, y: 508, rx: 112, ry: 72 }, { x: 700, y: 508, rx: 112, ry: 72 }],
+      wash: [{ x: 300, y: 512, rx: 100, ry: 62 }, { x: 700, y: 512, rx: 100, ry: 62 }],
       paths: [
-        [[215, 470], [285, 462], [355, 466], [400, 474]],
-        [[600, 474], [655, 466], [725, 462], [785, 470]]
+        [[225, 474], [260, 468], [310, 464], [360, 470]],
+        [[640, 470], [690, 464], [740, 468], [775, 474]]
       ]
     },
     footwell: {
-      wash: { x: 500, y: 612, rx: 300, ry: 42 },
-      paths: [[[215, 608], [500, 600], [785, 608]]]
+      wash: { x: 555, y: 570, rx: 225, ry: 34 },
+      paths: [[[420, 548], [560, 542], [700, 546]]]
     }
   };
   var CHIP_POS = {
-    dashboard: [{ x: 500, y: 128, key: 'z_dash' }],
-    doors: [{ x: 105, y: 330, key: 'z_doors' }, { x: 895, y: 330, key: 'z_doors' }],
-    console: [{ x: 360, y: 562, key: 'z_console' }],
-    seats: [{ x: 300, y: 442, key: 'z_seats' }, { x: 700, y: 442, key: 'z_seats' }],
-    footwell: [{ x: 640, y: 590, key: 'z_foot' }]
+    dashboard: [{ x: 500, y: 166, key: 'z_dash' }],
+    doors: [{ x: 60, y: 330, key: 'z_doors' }, { x: 936, y: 300, key: 'z_doors' }],
+    console: [{ x: 512, y: 630, key: 'z_console' }],
+    seats: [{ x: 300, y: 446, key: 'z_seats' }, { x: 700, y: 446, key: 'z_seats' }],
+    footwell: [{ x: 555, y: 520, key: 'z_foot' }]
   };
 
   function smoothPath(pts) {
@@ -1023,19 +1059,21 @@ input[type="range"]::-moz-range-thumb {
 
   function applyLive(activating) {
     if (!built) buildAll();
-    var mult = Math.pow(Math.max(0, state.intensity) / 100, 1.12);
     var color = state.color;
     var shape = state.shape, anim = state.anim;
     var tint = document.getElementById('cabinTint');
     if (tint) {
       var anyOn = state.zones.length > 0;
+      var avgInt = anyOn ? state.zones.reduce(function (s, z) { return s + state.zint[z]; }, 0) / state.zones.length : 0;
+      var tintMult = Math.pow(Math.max(0, avgInt) / 100, 1.12);
       tint.style.fill = color;
-      tint.style.opacity = anyOn ? (0.055 * mult).toFixed(3) : 0;
+      tint.style.opacity = anyOn ? (0.055 * tintMult).toFixed(3) : 0;
     }
     ALL_ZONES.forEach(function (zone) {
       var g = document.getElementById('z-' + zone);
       var els = ZONE_ELS[zone];
       var on = state.zones.indexOf(zone) >= 0;
+      var mult = Math.pow(Math.max(0, state.zint[zone] || 0) / 100, 1.12);
       document.querySelectorAll('#chipsRoot .zone-chip[data-chip="' + zone + '"]').forEach(function (c) {
         c.classList.toggle('hidden', !on);
         c.querySelector('.zchip-dot').style.fill = color;
@@ -1155,15 +1193,28 @@ input[type="range"]::-moz-range-thumb {
     });
   });
 
-  var intensity = document.getElementById('intensity');
-  function updateIntensity() {
-    state.intensity = parseInt(intensity.value, 10);
-    document.getElementById('intVal').textContent = state.intensity + '%';
-    intensity.style.setProperty('--fill', state.intensity + '%');
+  function syncZintSliders() {
+    document.querySelectorAll('[data-zint]').forEach(function (slider) {
+      var z = slider.getAttribute('data-zint');
+      var v = state.zint[z] || 0;
+      slider.value = v;
+      slider.style.setProperty('--fill', v + '%');
+      var valEl = document.getElementById('zVal-' + z);
+      if (valEl) valEl.textContent = v + '%';
+    });
+  }
+  function updateZint(zone, val) {
+    state.zint[zone] = val;
+    var slider = document.querySelector('[data-zint="' + zone + '"]');
+    var valEl = document.getElementById('zVal-' + zone);
+    if (slider) slider.style.setProperty('--fill', val + '%');
+    if (valEl) valEl.textContent = val + '%';
     renderZones(false);
   }
-  intensity.addEventListener('input', updateIntensity);
-  intensity.addEventListener('change', updateIntensity);
+  document.querySelectorAll('[data-zint]').forEach(function (slider) {
+    slider.addEventListener('input', function () { updateZint(slider.getAttribute('data-zint'), parseInt(slider.value, 10)); });
+    slider.addEventListener('change', function () { updateZint(slider.getAttribute('data-zint'), parseInt(slider.value, 10)); });
+  });
 
   document.querySelectorAll('.anim-btn').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1208,9 +1259,10 @@ input[type="range"]::-moz-range-thumb {
     if (colorBonus == null) colorBonus = 5;
     var animBonus = { static: 1, pulse: 3, breathing: 4, wave: 5, flow: 6 }[state.anim];
     var n = state.zones.length;
-    var eff = Math.min(99, Math.round(80 + state.intensity * 0.15 + (n - 1) * 3 + (state.anim !== 'static' ? 3 : 0)));
+    var avgInt = n ? state.zones.reduce(function (s, z) { return s + state.zint[z]; }, 0) / n : 0;
+    var eff = Math.min(99, Math.round(80 + avgInt * 0.15 + (n - 1) * 3 + (state.anim !== 'static' ? 3 : 0)));
     var flex = Math.min(99, Math.round(76 + shapeIdx * 4 + (n - 1) * 4));
-    var design = Math.min(99, Math.round(82 + state.intensity * 0.08 + colorBonus + animBonus));
+    var design = Math.min(99, Math.round(82 + avgInt * 0.08 + colorBonus + animBonus));
     return { eff: eff, flex: flex, design: design, total: Math.round((eff + flex + design) / 3) };
   }
 
@@ -1235,15 +1287,15 @@ input[type="range"]::-moz-range-thumb {
   document.getElementById('tryAgain').addEventListener('click', function () {
     document.getElementById('result').classList.remove('show');
     state.color = '#C9686D'; state.custom = '#C9686D';
-    state.shape = 'curved'; state.intensity = 65; state.anim = 'wave';
+    state.shape = 'curved'; state.anim = 'wave';
     state.zones = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
+    state.zint = { dashboard: 65, doors: 65, console: 65, seats: 65, footwell: 65 };
     customInput.value = '#C9686D';
-    intensity.value = 65;
     document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#C9686D'); });
     document.querySelectorAll('.shape-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-shape') === 'curved'); });
     document.querySelectorAll('.anim-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-anim') === 'wave'); });
     document.querySelectorAll('.zone-btn').forEach(function (x) { x.classList.add('sel'); });
-    updateIntensity();
+    syncZintSliders();
     renderZones(false);
   });
   document.getElementById('closeResult').addEventListener('click', function () {
@@ -1272,7 +1324,17 @@ input[type="range"]::-moz-range-thumb {
       var s = qp.get('s');
       if (s && ['linear', 'curved', 'ambient', 'geometric', 'textile'].indexOf(s) >= 0) state.shape = s;
       var i = parseInt(qp.get('i'), 10);
-      if (!isNaN(i)) state.intensity = Math.max(0, Math.min(100, i));
+      if (!isNaN(i)) {
+        var iv = Math.max(0, Math.min(100, i));
+        ALL_ZONES.forEach(function (z) { state.zint[z] = iv; });
+      }
+      var zi = qp.get('zi');
+      if (zi) {
+        String(zi).split(',').forEach(function (pair) {
+          var parts = pair.split(':');
+          if (ZONE_GEOM[parts[0]] && parts[1] != null) state.zint[parts[0]] = Math.max(0, Math.min(100, parseInt(parts[1], 10) || 0));
+        });
+      }
       var a = qp.get('a');
       if (a && ['static', 'pulse', 'wave', 'flow', 'breathing'].indexOf(a) >= 0) state.anim = a;
       var z = qp.get('z');
@@ -1297,9 +1359,7 @@ input[type="range"]::-moz-range-thumb {
     document.querySelectorAll('.zone-btn').forEach(function (b) {
       b.classList.toggle('sel', state.zones.indexOf(b.getAttribute('data-zone')) >= 0);
     });
-    intensity.value = state.intensity;
-    intensity.style.setProperty('--fill', state.intensity + '%');
-    document.getElementById('intVal').textContent = state.intensity + '%';
+    syncZintSliders();
   }
 
   /* ================= INIT ================= */
@@ -1307,7 +1367,7 @@ input[type="range"]::-moz-range-thumb {
   buildAll();
   syncUI();
   applyLang();
-  updateIntensity();
+  syncZintSliders();
   renderZones(false);
 })();
 </script>
