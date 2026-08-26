@@ -114,6 +114,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   align-items: center;
   justify-content: center;
   padding: 22px;
+  /* reserve the floating control panel so the scene centers in the visible
+     area and the right door light is not hidden behind it */
+  padding-right: calc(clamp(300px, 24vw, 336px) + clamp(14px, 2vw, 26px) + 20px);
   background:
     radial-gradient(1100px 600px at 50% 38%, rgba(36, 78, 128, 0.13), transparent 70%),
     radial-gradient(1500px 1000px at 50% 125%, rgba(8, 18, 32, 0.4), transparent 62%),
