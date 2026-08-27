@@ -585,6 +585,7 @@ input[type="range"]::-moz-range-thumb {
       <g id="z-dashboard" class="zone-group"></g>
       <g id="z-doors" class="zone-group"></g>
       <g id="z-console" class="zone-group"></g>
+      <g id="z-footwell" class="zone-group"></g>
     </g>
 
     <!-- zone chips (populated by JS) -->
@@ -681,6 +682,13 @@ input[type="range"]::-moz-range-thumb {
             <span class="z-val" id="zVal-console">65%</span>
           </div>
         </div>
+        <div class="zone-item">
+          <button class="zone-btn sel" data-zone="footwell"><span class="zdot"></span><span data-i18n="z_foot">Footwell</span></button>
+          <div class="z-slider">
+            <input type="range" data-zint="footwell" min="0" max="100" value="65" aria-label="Footwell intensity">
+            <span class="z-val" id="zVal-footwell">65%</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -736,7 +744,7 @@ input[type="range"]::-moz-range-thumb {
       c_anim: 'ANIMATION', c_zone: 'LIGHTING ZONE', zone_hint: 'multi-select',
       s_linear: 'Linear', s_curved: 'Curved', s_ambient: 'Ambient', s_geometric: 'Geometric', s_textile: 'Textile',
       a_static: 'Static', a_pulse: 'Pulse', a_wave: 'Wave', a_flow: 'Flow', a_breathing: 'Breathing',
-      z_dash: 'Dashboard', z_doors: 'Doors', z_console: 'Console',
+      z_dash: 'Dashboard', z_doors: 'Doors', z_console: 'Console', z_foot: 'Footwell',
       activate: 'ACTIVATE YOUR SYSTEM',
       r_kicker: 'MUNDA KOSOVA · TEXTILE LIGHT', r_title: 'SYSTEM ACTIVATED',
       r_sub: 'Your lighting configuration is live.',
@@ -752,7 +760,7 @@ input[type="range"]::-moz-range-thumb {
       c_anim: 'ANIMATION', c_zone: 'BELEUCHTUNGSZONEN', zone_hint: 'Mehrfachwahl',
       s_linear: 'Linie', s_curved: 'Kurve', s_ambient: 'Ambient', s_geometric: 'Geometrisch', s_textile: 'Textil',
       a_static: 'Statisch', a_pulse: 'Puls', a_wave: 'Welle', a_flow: 'Flow', a_breathing: 'Atmen',
-      z_dash: 'Armaturenbrett', z_doors: 'Türen', z_console: 'Konsole',
+      z_dash: 'Armaturenbrett', z_doors: 'Türen', z_console: 'Konsole', z_foot: 'Fußraum',
       activate: 'SYSTEM AKTIVIEREN',
       r_kicker: 'MUNDA KOSOVA · TEXTILES LICHT', r_title: 'SYSTEM AKTIVIERT',
       r_sub: 'Ihre Lichtkonfiguration ist live.',
@@ -806,9 +814,9 @@ input[type="range"]::-moz-range-thumb {
     color: '#F2F6F9',
     shape: 'curved',
     anim: 'wave',
-    zones: ['dashboard', 'doors', 'console'],
+    zones: ['dashboard', 'doors', 'console', 'footwell'],
     custom: '#F2F6F9',
-    zint: { dashboard: 65, doors: 65, console: 65 }
+    zint: { dashboard: 65, doors: 65, console: 65, footwell: 65 }
   };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -818,7 +826,7 @@ input[type="range"]::-moz-range-thumb {
   var zonesRoot = document.getElementById('zonesRoot');
   var chipsRoot = document.getElementById('chipsRoot');
   var built = false;
-  var ALL_ZONES = ['dashboard', 'doors', 'console'];
+  var ALL_ZONES = ['dashboard', 'doors', 'console', 'footwell'];
 
   // ---- per-zone physical geometry (viewBox coords, aligned to the interior-bg photo) ----
   // positions follow the car's own ambient light lines in the photo:
@@ -829,17 +837,20 @@ input[type="range"]::-moz-range-thumb {
   // right door at the passenger panel, console light on the center stack.
   var ZONE_GEOM = {
     dashboard: {
-      tune: { wash: 1.25, halo: 1.15, strip: 1.35 },
+      tune: { wash: 1.15, halo: 1.1, strip: 1.2, amb: 1.1, refl: 1 },
       wash: [
         { x: 240, y: 235, rx: 160, ry: 50 },
         { x: 800, y: 235, rx: 130, ry: 50 }
       ],
+      // faint reflection of the strip light on the dash top / lower windshield
+      refl: { x: 250, y: 168, rx: 300, ry: 34 },
       paths: [
         [[60, 222], [160, 218], [300, 216], [445, 217]],
         [[675, 217], [780, 219], [880, 220], [940, 221]]
       ]
     },
     doors: {
+      tune: { wash: 1, halo: 1, strip: 1.05, amb: 1 },
       wash: [{ x: 45, y: 420, rx: 40, ry: 110 }, { x: 945, y: 420, rx: 35, ry: 110 }],
       paths: [
         [[30, 300], [24, 380], [18, 460], [12, 540]],
@@ -847,14 +858,21 @@ input[type="range"]::-moz-range-thumb {
       ]
     },
     console: {
+      tune: { wash: 1, halo: 1, strip: 1.05, amb: 1 },
       wash: { x: 505, y: 545, rx: 45, ry: 80 },
       paths: [[[495, 470], [500, 530], [505, 590]]]
+    },
+    footwell: {
+      tune: { wash: 1, halo: 1, strip: 1.1, amb: 1 },
+      wash: { x: 500, y: 598, rx: 230, ry: 30 },
+      paths: [[[300, 612], [450, 608], [600, 609], [720, 613]]]
     }
   };
   var CHIP_POS = {
     dashboard: [{ x: 780, y: 200, key: 'z_dash' }],
     doors: [{ x: 30, y: 430, key: 'z_doors' }, { x: 945, y: 410, key: 'z_doors' }],
-    console: [{ x: 505, y: 620, key: 'z_console' }]
+    console: [{ x: 505, y: 620, key: 'z_console' }],
+    footwell: [{ x: 500, y: 588, key: 'z_foot' }]
   };
 
   function smoothPath(pts) {
@@ -935,53 +953,66 @@ input[type="range"]::-moz-range-thumb {
     }
     g.innerHTML = '';
     var geo = ZONE_GEOM[zone];
-    var els = { wash: [], halo: [], strip: [], core: [], seg: [], line: [], wave: [], dots: [] };
+    var els = { amb: [], refl: [], wash: [], halo: [], strip: [], core: [], seg: [], line: [], wave: [], dots: [] };
+    function addEllipseLayer(key, w, blur) {
+      var e = mkLight({ tag: 'ellipse', cx: w.x, cy: w.y, rx: w.rx, ry: w.ry },
+        { 'mix-blend-mode': 'screen', filter: 'blur(' + blur + 'px)' });
+      els[key].push(e); g.appendChild(e);
+    }
+    // broad surface illumination (light spilling onto leather/trim around the zone)
+    if (Array.isArray(geo.wash)) geo.wash.forEach(function (w) { addEllipseLayer('amb', { x: w.x, y: w.y + 14, rx: w.rx * 1.55, ry: w.ry * 1.9 }, 42); });
+    else addEllipseLayer('amb', { x: geo.wash.x, y: geo.wash.y + 14, rx: geo.wash.rx * 1.55, ry: geo.wash.ry * 1.9 }, 42);
+    // soft reflected glow (e.g. the strip's light reflecting off the dash top / trim)
+    if (geo.refl) {
+      if (Array.isArray(geo.refl)) geo.refl.forEach(function (w) { addEllipseLayer('refl', w, 30); });
+      else addEllipseLayer('refl', geo.refl, 30);
+    }
     function addWash(w) {
       var e = mkLight({ tag: 'ellipse', cx: w.x, cy: w.y, rx: w.rx, ry: w.ry },
-        { 'mix-blend-mode': 'screen', filter: 'blur(26px)' });
+        { 'mix-blend-mode': 'screen', filter: 'blur(24px)' });
       els.wash.push(e); g.appendChild(e);
     }
     if (Array.isArray(geo.wash)) geo.wash.forEach(addWash); else addWash(geo.wash);
     geo.paths.forEach(function (pts) {
       var dS = smoothPath(pts);
       var halo = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-        { 'mix-blend-mode': 'screen', filter: 'blur(13px)', strokeWidth: 24 });
+        { 'mix-blend-mode': 'screen', filter: 'blur(9px)', strokeWidth: 16 });
       var strip = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-        { 'mix-blend-mode': 'screen', filter: 'blur(3.5px)', strokeWidth: 6 });
+        { 'mix-blend-mode': 'screen', filter: 'blur(2.6px)', strokeWidth: 3 });
       var core = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-        { 'mix-blend-mode': 'screen', filter: 'blur(1.1px)', strokeWidth: 1.8 });
+        { 'mix-blend-mode': 'screen', filter: 'blur(0.7px)', strokeWidth: 1.1 });
       g.appendChild(halo); g.appendChild(strip); g.appendChild(core);
       els.halo.push(halo); els.strip.push(strip); els.core.push(core);
       // geometric: segmented LED blocks
       var segG = document.createElementNS(SVGNS, 'g');
       segPath(dS, 8).forEach(function (s) {
         var e = mkLight({ d: 'M ' + s.x1 + ' ' + s.y1 + ' L ' + s.x2 + ' ' + s.y2, fill: 'none', 'stroke-linecap': 'round' },
-          { 'mix-blend-mode': 'screen', filter: 'blur(2.5px)', strokeWidth: 7 });
+          { 'mix-blend-mode': 'screen', filter: 'blur(1.8px)', strokeWidth: 4 });
         segG.appendChild(e); els.seg.push(e);
       });
       g.appendChild(segG);
       // textile: parallel fiber lines + weave shimmer
       var lineG = document.createElementNS(SVGNS, 'g');
-      [0, 4.5, -4.5].forEach(function (off, i) {
+      [0, 3.5, -3.5].forEach(function (off, i) {
         var d = off === 0 ? dS : smoothPath(offsetLine(pts, off));
         var e = mkLight({ d: d, fill: 'none', 'stroke-linecap': 'round' },
-          { 'mix-blend-mode': 'screen', filter: i === 0 ? 'blur(3px)' : 'blur(2.2px)', strokeWidth: i === 0 ? 4.5 : 1.8 });
+          { 'mix-blend-mode': 'screen', filter: i === 0 ? 'blur(2.4px)' : 'blur(1.8px)', strokeWidth: i === 0 ? 3.4 : 1.4 });
         lineG.appendChild(e); els.line.push(e);
       });
       var weave = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round' },
-        { 'mix-blend-mode': 'screen', filter: 'blur(0.8px)', strokeWidth: 5.5, strokeDasharray: '7 9' });
+        { 'mix-blend-mode': 'screen', filter: 'blur(0.7px)', strokeWidth: 4, strokeDasharray: '6 9' });
       lineG.appendChild(weave); els.line.push(weave);
       g.appendChild(lineG);
       // wave: traveling highlight
       var L = pathLen(dS);
       var wave = mkLight({ d: dS, fill: 'none', 'stroke-linecap': 'round', 'class': 'sweep-path' },
-        { 'mix-blend-mode': 'screen', filter: 'blur(3px)', strokeWidth: 3.2, strokeDasharray: (L * 0.13).toFixed(1) + ' ' + (L * 1.9).toFixed(1) });
+        { 'mix-blend-mode': 'screen', filter: 'blur(2.4px)', strokeWidth: 2.2, strokeDasharray: (L * 0.13).toFixed(1) + ' ' + (L * 1.9).toFixed(1) });
       wave.style.setProperty('--sw', (-L * 2.03).toFixed(1) + 'px');
       g.appendChild(wave); els.wave.push(wave);
       // flow: light dots running through the textile
       for (var i = 0; i < 2; i++) {
-        var dot = mkLight({ tag: 'circle', r: 3, fill: '#fff' },
-          { 'mix-blend-mode': 'screen', filter: 'blur(2px)' });
+        var dot = mkLight({ tag: 'circle', r: 2.2, fill: '#fff' },
+          { 'mix-blend-mode': 'screen', filter: 'blur(1.6px)' });
         var am = document.createElementNS(SVGNS, 'animateMotion');
         am.setAttribute('dur', (3 + i * 0.9) + 's');
         am.setAttribute('repeatCount', 'indefinite');
@@ -1049,7 +1080,7 @@ input[type="range"]::-moz-range-thumb {
       var avgInt = anyOn ? state.zones.reduce(function (s, z) { return s + state.zint[z]; }, 0) / state.zones.length : 0;
       var tintMult = Math.pow(Math.max(0, avgInt) / 100, 1.12);
       tint.style.fill = color;
-      tint.style.opacity = anyOn ? (0.055 * tintMult).toFixed(3) : 0;
+      tint.style.opacity = anyOn ? (0.065 * tintMult).toFixed(3) : 0;
     }
     ALL_ZONES.forEach(function (zone) {
       var g = document.getElementById('z-' + zone);
@@ -1067,14 +1098,26 @@ input[type="range"]::-moz-range-thumb {
       g.style.setProperty('--zop', mult.toFixed(3));
       g.style.opacity = mult;
       var tune = ZONE_GEOM[zone].tune || { wash: 1, halo: 1, strip: 1 };
-      var washOp = (shape === 'ambient' ? 0.17 : 0.115) * tune.wash;
-      var haloOp = (shape === 'ambient' ? 0.34 : 0.30) * tune.halo;
-      var stripOp = (shape === 'linear' ? 0.82 : (shape === 'textile' ? 0.62 : 0.72)) * tune.strip;
+      var ambOp = 0.055 * (tune.amb || 1);
+      var reflOp = 0.042 * (tune.refl || 1);
+      var washOp = (shape === 'ambient' ? 0.15 : 0.10) * tune.wash;
+      var haloOp = (shape === 'ambient' ? 0.32 : 0.28) * tune.halo;
+      var stripOp = (shape === 'linear' ? 0.68 : (shape === 'textile' ? 0.5 : 0.58)) * tune.strip;
       var isLinear = shape === 'linear';
       var coreColor = lighten(color, 0.42);
       var showLine = isLinear || shape === 'curved';
       var showSeg = shape === 'geometric';
       var showTextile = shape === 'textile';
+      els.amb.forEach(function (e) {
+        e.style.fill = color;
+        e.style.opacity = (ambOp * mult).toFixed(3);
+        e.style.visibility = 'visible';
+      });
+      els.refl.forEach(function (e) {
+        e.style.fill = color;
+        e.style.opacity = (reflOp * mult).toFixed(3);
+        e.style.visibility = 'visible';
+      });
       els.wash.forEach(function (e) {
         e.style.fill = color;
         e.style.opacity = (washOp * mult).toFixed(3);
@@ -1082,20 +1125,20 @@ input[type="range"]::-moz-range-thumb {
       });
       els.halo.forEach(function (e) {
         e.style.stroke = color;
-        e.style.strokeWidth = isLinear ? 13 : 24;
+        e.style.strokeWidth = isLinear ? 10 : 16;
         e.style.opacity = (haloOp * mult).toFixed(3);
         e.style.visibility = 'visible';
       });
       els.strip.forEach(function (e) {
         e.style.stroke = color;
-        e.style.strokeWidth = isLinear ? 4 : 6;
+        e.style.strokeWidth = isLinear ? 2.6 : 3;
         e.style.opacity = showLine ? (stripOp * mult).toFixed(3) : 0;
         e.style.visibility = showLine ? 'visible' : 'hidden';
       });
       els.core.forEach(function (e) {
         e.style.stroke = coreColor;
-        e.style.strokeWidth = isLinear ? 1.4 : 1.8;
-        e.style.opacity = showLine ? (0.92 * mult).toFixed(3) : 0;
+        e.style.strokeWidth = isLinear ? 1 : 1.1;
+        e.style.opacity = showLine ? (0.78 * mult).toFixed(3) : 0;
         e.style.visibility = showLine ? 'visible' : 'hidden';
       });
       els.seg.forEach(function (e) {
@@ -1270,8 +1313,8 @@ input[type="range"]::-moz-range-thumb {
     document.getElementById('result').classList.remove('show');
     state.color = '#F2F6F9'; state.custom = '#F2F6F9';
     state.shape = 'curved'; state.anim = 'wave';
-    state.zones = ['dashboard', 'doors', 'console'];
-    state.zint = { dashboard: 65, doors: 65, console: 65 };
+    state.zones = ['dashboard', 'doors', 'console', 'footwell'];
+    state.zint = { dashboard: 65, doors: 65, console: 65, footwell: 65 };
     customInput.value = '#F2F6F9';
     document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#F2F6F9'); });
     document.querySelectorAll('.shape-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-shape') === 'curved'); });
