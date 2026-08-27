@@ -572,7 +572,7 @@ input[type="range"]::-moz-range-thumb {
     </defs>
 
     <!-- base interior photo: premium cinematic grade, sharp -->
-    <image id="interiorPhoto" href="assets/img/hero-interior.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" style="filter: brightness(0.8) contrast(1.06) saturate(0.94)"/>
+    <image id="interiorPhoto" href="assets/img/interior-night.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" style="filter: brightness(1.12) contrast(1.05) saturate(1.03)"/>
     <rect x="0" y="0" width="1000" height="640" fill="url(#topShade)"/>
     <rect x="0" y="0" width="1000" height="640" fill="url(#bottomShade)"/>
     <rect x="0" y="0" width="1000" height="640" fill="url(#vignette)"/>
@@ -612,13 +612,13 @@ input[type="range"]::-moz-range-thumb {
     <div class="ctl">
       <div class="ctl-label"><span data-i18n="c_color">LIGHT COLOR</span><i id="colorName"></i></div>
       <div class="swatches" id="swatches">
-        <button class="swatch sel" data-color="#667BAA" style="--sw-glow: rgba(102,123,170,0.6); background: #667BAA" aria-label="Blue"></button>
-        <button class="swatch" data-color="#FF5E6C" style="--sw-glow: rgba(255,94,108,0.6); background: #FF5E6C" aria-label="Red"></button>
+        <button class="swatch sel" data-color="#C9686D" style="--sw-glow: rgba(201,104,109,0.6); background: #C9686D" aria-label="Red"></button>
+        <button class="swatch" data-color="#4FA8FF" style="--sw-glow: rgba(79,168,255,0.6); background: #4FA8FF" aria-label="Blue"></button>
         <button class="swatch" data-color="#5EE8FF" style="--sw-glow: rgba(94,232,255,0.6); background: #5EE8FF" aria-label="Cyan"></button>
         <button class="swatch" data-color="#F2F6F9" style="--sw-glow: rgba(242,246,249,0.6); background: #F2F6F9" aria-label="White"></button>
         <button class="swatch" data-color="#A87BFF" style="--sw-glow: rgba(168,123,255,0.6); background: #A87BFF" aria-label="Purple"></button>
         <button class="swatch custom" data-color="custom" aria-label="Custom color">
-          <input type="color" id="customColor" value="#667BAA">
+          <input type="color" id="customColor" value="#C9686D">
         </button>
       </div>
     </div>
@@ -779,8 +779,8 @@ input[type="range"]::-moz-range-thumb {
     }
   };
   var COLOR_NAMES = {
-    en: { '#667BAA': 'Blue', '#FF5E6C': 'Red', '#5EE8FF': 'Cyan', '#F2F6F9': 'White', '#A87BFF': 'Purple', custom: 'Custom' },
-    de: { '#667BAA': 'Blau', '#FF5E6C': 'Rot', '#5EE8FF': 'Cyan', '#F2F6F9': 'Weiß', '#A87BFF': 'Violett', custom: 'Individuell' }
+    en: { '#C9686D': 'Red', '#4FA8FF': 'Blue', '#5EE8FF': 'Cyan', '#F2F6F9': 'White', '#A87BFF': 'Purple', custom: 'Custom' },
+    de: { '#C9686D': 'Rot', '#4FA8FF': 'Blau', '#5EE8FF': 'Cyan', '#F2F6F9': 'Weiß', '#A87BFF': 'Violett', custom: 'Individuell' }
   };
 
   var lang = 'en';
@@ -820,11 +820,11 @@ input[type="range"]::-moz-range-thumb {
 
   /* ================= STATE ================= */
   var state = {
-    color: '#667BAA',
+    color: '#C9686D',
     shape: 'curved',
     anim: 'wave',
     zones: ['dashboard', 'doors', 'console', 'seats', 'footwell'],
-    custom: '#667BAA',
+    custom: '#C9686D',
     zint: { dashboard: 65, doors: 65, console: 65, seats: 65, footwell: 65 }
   };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -837,51 +837,53 @@ input[type="range"]::-moz-range-thumb {
   var built = false;
   var ALL_ZONES = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
 
-  // ---- per-zone physical geometry (viewBox coords, aligned to the hero interior photo) ----
-  // dash strip sits on the dashboard edge (y~215-230) with a gap over the
-  // steering wheel (svg x~196-300); doors at the panels, console + seats +
-  // footwell on the cabin structure
+  // ---- per-zone physical geometry (viewBox coords, aligned to the night interior photo) ----
+  // positions follow the car's own ambient light lines in the photo:
+  // dash strip at y~190 with a clean gap over the steering wheel
+  // (two segments: driver side + passenger side), left door light runs
+  // diagonally down the left edge, right door at the passenger edge,
+  // console + footwell on their light clusters
   var ZONE_GEOM = {
     dashboard: {
-      tune: { wash: 1.35, halo: 1.25, strip: 1.5 },
+      tune: { wash: 1.3, halo: 1.15, strip: 1.2 },
       wash: [
-        { x: 105, y: 268, rx: 50, ry: 55 },
-        { x: 645, y: 255, rx: 295, ry: 55 }
+        { x: 108, y: 240, rx: 72, ry: 78 },
+        { x: 800, y: 240, rx: 205, ry: 78 }
       ],
       paths: [
-        [[60, 236], [120, 233], [175, 232]],
-        [[320, 222], [500, 230], [700, 226], [940, 220]]
+        [[60, 196], [120, 192], [175, 189]],
+        [[560, 189], [680, 188], [820, 190], [940, 196]]
       ]
     },
     doors: {
-      wash: [{ x: 95, y: 380, rx: 60, ry: 140 }, { x: 905, y: 380, rx: 60, ry: 140 }],
+      wash: [{ x: 58, y: 375, rx: 66, ry: 168 }, { x: 936, y: 345, rx: 54, ry: 115 }],
       paths: [
-        [[78, 250], [74, 350], [72, 450], [78, 520]],
-        [[922, 250], [926, 350], [928, 450], [922, 520]]
+        [[26, 270], [18, 340], [12, 410], [7, 480]],
+        [[920, 255], [926, 330], [932, 400], [928, 445]]
       ]
     },
     console: {
-      wash: { x: 505, y: 445, rx: 55, ry: 120 },
-      paths: [[[500, 330], [495, 420], [505, 510], [500, 555]]]
+      wash: { x: 512, y: 525, rx: 56, ry: 100 },
+      paths: [[[505, 440], [498, 500], [508, 560], [504, 615]]]
     },
     seats: {
-      wash: [{ x: 300, y: 510, rx: 105, ry: 65 }, { x: 700, y: 510, rx: 105, ry: 65 }],
+      wash: [{ x: 300, y: 512, rx: 100, ry: 62 }, { x: 700, y: 512, rx: 100, ry: 62 }],
       paths: [
-        [[215, 470], [280, 462], [360, 466], [400, 472]],
-        [[600, 472], [640, 466], [720, 462], [785, 470]]
+        [[225, 474], [260, 468], [310, 464], [360, 470]],
+        [[640, 470], [690, 464], [740, 468], [775, 474]]
       ]
     },
     footwell: {
-      wash: { x: 500, y: 612, rx: 300, ry: 40 },
-      paths: [[[215, 606], [500, 600], [785, 606]]]
+      wash: { x: 555, y: 570, rx: 225, ry: 34 },
+      paths: [[[420, 548], [560, 542], [700, 546]]]
     }
   };
   var CHIP_POS = {
-    dashboard: [{ x: 500, y: 196, key: 'z_dash' }],
-    doors: [{ x: 78, y: 340, key: 'z_doors' }, { x: 922, y: 340, key: 'z_doors' }],
-    console: [{ x: 500, y: 570, key: 'z_console' }],
-    seats: [{ x: 300, y: 372, key: 'z_seats' }, { x: 700, y: 372, key: 'z_seats' }],
-    footwell: [{ x: 555, y: 585, key: 'z_foot' }]
+    dashboard: [{ x: 680, y: 168, key: 'z_dash' }],
+    doors: [{ x: 60, y: 330, key: 'z_doors' }, { x: 936, y: 300, key: 'z_doors' }],
+    console: [{ x: 512, y: 630, key: 'z_console' }],
+    seats: [{ x: 300, y: 446, key: 'z_seats' }, { x: 700, y: 446, key: 'z_seats' }],
+    footwell: [{ x: 555, y: 520, key: 'z_foot' }]
   };
 
   function smoothPath(pts) {
@@ -1264,7 +1266,7 @@ input[type="range"]::-moz-range-thumb {
 
   function computeScores() {
     var shapeIdx = { linear: 0, curved: 1, geometric: 2, ambient: 3, textile: 4 }[state.shape];
-    var colorBonus = { '#667BAA': 6, '#FF5E6C': 3, '#5EE8FF': 7, '#F2F6F9': 6, '#A87BFF': 4 }[state.color];
+    var colorBonus = { '#C9686D': 5, '#4FA8FF': 6, '#5EE8FF': 7, '#F2F6F9': 6, '#A87BFF': 4 }[state.color];
     if (colorBonus == null) colorBonus = 5;
     var animBonus = { static: 1, pulse: 3, breathing: 4, wave: 5, flow: 6 }[state.anim];
     var n = state.zones.length;
@@ -1295,12 +1297,12 @@ input[type="range"]::-moz-range-thumb {
 
   document.getElementById('tryAgain').addEventListener('click', function () {
     document.getElementById('result').classList.remove('show');
-    state.color = '#667BAA'; state.custom = '#667BAA';
+    state.color = '#C9686D'; state.custom = '#C9686D';
     state.shape = 'curved'; state.anim = 'wave';
     state.zones = ['dashboard', 'doors', 'console', 'seats', 'footwell'];
     state.zint = { dashboard: 65, doors: 65, console: 65, seats: 65, footwell: 65 };
-    customInput.value = '#667BAA';
-    document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#667BAA'); });
+    customInput.value = '#C9686D';
+    document.querySelectorAll('.swatch').forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-color') === '#C9686D'); });
     document.querySelectorAll('.shape-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-shape') === 'curved'); });
     document.querySelectorAll('.anim-btn').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-anim') === 'wave'); });
     document.querySelectorAll('.zone-btn').forEach(function (x) { x.classList.add('sel'); });
@@ -1352,7 +1354,7 @@ input[type="range"]::-moz-range-thumb {
     } catch (e) {}
   }
   function syncUI() {
-    if (state.color !== '#667BAA') state.custom = state.color;
+    if (state.color !== '#C9686D') state.custom = state.color;
     customInput.value = state.custom;
     var isPreset = !!COLOR_NAMES.en[state.color];
     document.querySelectorAll('.swatch').forEach(function (s) {
